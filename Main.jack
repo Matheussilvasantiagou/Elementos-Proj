@@ -1,0 +1,21 @@
+/**
+ * Classe Main - Ponto de entrada do programa
+ * Inicializa e executa o jogo Pong
+ */
+class Main {
+    function void main() {
+        var PongGame game;
+        
+        // Cria uma nova instância do jogo
+        let game = PongGame.new();
+        
+        // Executa o jogo
+        do game.run();
+        
+        // Libera a memória
+        do game.dispose();
+        
+        return;
+    }
+}
+

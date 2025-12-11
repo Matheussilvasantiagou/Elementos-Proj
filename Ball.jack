@@ -1,0 +1,95 @@
+/**
+ * Classe Ball - Representa a bola do jogo Pong
+ */
+class Ball {
+    field int x;              // Posição X da bola
+    field int y;              // Posição Y da bola
+    field int size;          // Tamanho da bola (quadrado)
+    field int dx;            // Velocidade horizontal
+    field int dy;            // Velocidade vertical
+    field int screenWidth;   // Largura da tela
+    field int screenHeight;  // Altura da tela
+    
+    /** Construtor - inicializa a bola */
+    constructor Ball new(int initialX, int initialY, int s, int sw, int sh) {
+        let x = initialX;
+        let y = initialY;
+        let size = s;
+        let screenWidth = sw;
+        let screenHeight = sh;
+        let dx = 2;
+        let dy = 2;
+        return this;
+    }
+    
+    /** Move a bola */
+    method void move() {
+        let x = x + dx;
+        let y = y + dy;
+    }
+    
+    /** Inverte a direção horizontal */
+    method void bounceX() {
+        let dx = -dx;
+    }
+    
+    /** Inverte a direção vertical */
+    method void bounceY() {
+        let dy = -dy;
+    }
+    
+    /** Verifica colisão com as paredes laterais */
+    method void checkWallCollision() {
+        if (x < 0) {
+            let x = 0;
+            do bounceX();
+        }
+        if ((x + size) > screenWidth) {
+            let x = screenWidth - size;
+            do bounceX();
+        }
+    }
+    
+    /** Verifica se a bola saiu pela parte superior */
+    method boolean isOutTop() {
+        return (y < 0);
+    }
+    
+    /** Verifica se a bola saiu pela parte inferior */
+    method boolean isOutBottom() {
+        return ((y + size) > screenHeight);
+    }
+    
+    /** Desenha a bola na tela */
+    method void draw() {
+        do Screen.setColor(true);
+        do Screen.drawRectangle(x, y, x + size, y + size);
+    }
+    
+    /** Apaga a bola da tela */
+    method void erase() {
+        do Screen.setColor(false);
+        do Screen.drawRectangle(x, y, x + size, y + size);
+    }
+    
+    /** Retorna a posição X */
+    method int getX() {
+        return x;
+    }
+    
+    /** Retorna a posição Y */
+    method int getY() {
+        return y;
+    }
+    
+    /** Retorna o tamanho */
+    method int getSize() {
+        return size;
+    }
+    
+    /** Libera a memória */
+    method void dispose() {
+        do Memory.deAlloc(this);
+    }
+}
+

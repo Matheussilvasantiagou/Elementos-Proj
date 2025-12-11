@@ -1,0 +1,201 @@
+/**
+ * Classe PongGame - Classe principal do jogo Pong para dois jogadores
+ * Jogador 1: barra inferior (setas esquerda/direita)
+ * Jogador 2: barra superior (teclas a/d)
+ */
+class PongGame {
+    field Bat topBat;        // Barra superior (Jogador 2)
+    field Bat bottomBat;    // Barra inferior (Jogador 1)
+    field Ball ball;         // Bola do jogo
+    field int screenWidth;   // Largura da tela
+    field int screenHeight;  // Altura da tela
+    field boolean gameOver;  // Flag de fim de jogo
+    field int winner;       // 1 = Jogador 1 perdeu, 2 = Jogador 2 perdeu
+    
+    /** Construtor - inicializa o jogo */
+    constructor PongGame new() {
+        let screenWidth = 512;
+        let screenHeight = 256;
+        let gameOver = false;
+        let winner = 0;
+        
+        // Cria a barra superior (Jogador 2) - posicionada no topo
+        let topBat = Bat.new((screenWidth / 2) - 30, 10, 60, 10, screenWidth);
+        
+        // Cria a barra inferior (Jogador 1) - posicionada na parte inferior
+        let bottomBat = Bat.new((screenWidth / 2) - 30, screenHeight - 20, 60, 10, screenWidth);
+        
+        // Cria a bola no centro da tela
+        let ball = Ball.new(screenWidth / 2, screenHeight / 2, 8, screenWidth, screenHeight);
+        
+        return this;
+    }
+    
+    /** Inicializa e executa o loop principal do jogo */
+    method void run() {
+        var int key;
+        
+        do Screen.clearScreen();
+        do draw();
+        
+        // Loop principal do jogo
+        while (~gameOver) {
+            // Processa entrada do teclado
+            let key = Keyboard.keyPressed();
+            
+            // Controles do Jogador 1 (barra inferior): setas esquerda/direita
+            if (key = 130) {  // seta esquerda
+                do bottomBat.moveLeft();
+            }
+            if (key = 132) {  // seta direita
+                do bottomBat.moveRight();
+            }
+            
+            // Controles do Jogador 2 (barra superior): teclas a/d
+            if (key = 65) {   // tecla 'A' (maiúscula)
+                do topBat.moveLeft();
+            }
+            if (key = 68) {   // tecla 'D' (maiúscula)
+                do topBat.moveRight();
+            }
+            if (key = 97) {   // tecla 'a' (minúscula)
+                do topBat.moveLeft();
+            }
+            if (key = 100) {  // tecla 'd' (minúscula)
+                do topBat.moveRight();
+            }
+            
+            // Atualiza o jogo
+            do update();
+            
+            // Pequeno delay para controlar a velocidade do jogo
+            do Sys.wait(5);
+        }
+        
+        // Exibe mensagem de Game Over
+        do showGameOver();
+    }
+    
+    /** Atualiza o estado do jogo */
+    method void update() {
+        // Apaga elementos antigos
+        do ball.erase();
+        do topBat.erase();
+        do bottomBat.erase();
+        
+        // Move a bola
+        do ball.move();
+        
+        // Verifica colisão com paredes laterais
+        do ball.checkWallCollision();
+        
+        // Verifica colisão com a barra superior (Jogador 2)
+        if (topBat.checkCollision(ball.getX(), ball.getY(), ball.getSize())) {
+            do ball.bounceY();
+            // Garante que a bola não fique dentro da barra
+            do ball.move();
+        }
+        
+        // Verifica colisão com a barra inferior (Jogador 1)
+        if (bottomBat.checkCollision(ball.getX(), ball.getY(), ball.getSize())) {
+            do ball.bounceY();
+            // Garante que a bola não fique dentro da barra
+            do ball.move();
+        }
+        
+        // Verifica condições de derrota
+        if (ball.isOutTop()) {
+            // Bola saiu pela parte superior - Jogador 2 perdeu
+            let gameOver = true;
+            let winner = 2;
+        }
+        
+        if (ball.isOutBottom()) {
+            // Bola saiu pela parte inferior - Jogador 1 perdeu
+            let gameOver = true;
+            let winner = 1;
+        }
+        
+        // Redesenha elementos
+        do draw();
+    }
+    
+    /** Desenha todos os elementos do jogo */
+    method void draw() {
+        do Screen.setColor(false);
+        do Screen.clearScreen();
+        do topBat.draw();
+        do bottomBat.draw();
+        do ball.draw();
+    }
+    
+    /** Exibe a mensagem de Game Over */
+    method void showGameOver() {
+        var String message1;
+        
+        do Screen.clearScreen();
+        do Screen.setColor(true);
+        
+        let message1 = String.new(30);
+        do message1.appendChar(71);  // G
+        do message1.appendChar(97);  // a
+        do message1.appendChar(109); // m
+        do message1.appendChar(101); // e
+        do message1.appendChar(32);  // espaço
+        do message1.appendChar(79);  // O
+        do message1.appendChar(118); // v
+        do message1.appendChar(101); // e
+        do message1.appendChar(114); // r
+        do message1.appendChar(32);  // espaço
+        do message1.appendChar(45);  // -
+        do message1.appendChar(32);  // espaço
+        do message1.appendChar(74);  // J
+        do message1.appendChar(111); // o
+        do message1.appendChar(103); // g
+        do message1.appendChar(97);  // a
+        do message1.appendChar(100); // d
+        do message1.appendChar(111); // o
+        do message1.appendChar(114); // r
+        do message1.appendChar(32);  // espaço
+        
+        if (winner = 1) {
+            do message1.appendChar(49);  // 1
+            do message1.appendChar(32);  // espaço
+            do message1.appendChar(112); // p
+            do message1.appendChar(101); // e
+            do message1.appendChar(114); // r
+            do message1.appendChar(100); // d
+            do message1.appendChar(101); // e
+            do message1.appendChar(117); // u
+        } else {
+            do message1.appendChar(50);  // 2
+            do message1.appendChar(32);  // espaço
+            do message1.appendChar(112); // p
+            do message1.appendChar(101); // e
+            do message1.appendChar(114); // r
+            do message1.appendChar(100); // d
+            do message1.appendChar(101); // e
+            do message1.appendChar(117); // u
+        }
+        
+        // Desenha a mensagem no centro da tela
+        do Screen.drawString(message1, screenWidth / 2 - 100, screenHeight / 2);
+        
+        // Espera até que uma tecla seja pressionada
+        while (~(Keyboard.keyPressed() = 0)) {
+            // Aguarda
+        }
+        while (Keyboard.keyPressed() = 0) {
+            // Aguarda tecla ser pressionada
+        }
+    }
+    
+    /** Libera a memória */
+    method void dispose() {
+        do topBat.dispose();
+        do bottomBat.dispose();
+        do ball.dispose();
+        do Memory.deAlloc(this);
+    }
+}
+

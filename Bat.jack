@@ -1,0 +1,95 @@
+/**
+ * Classe Bat - Representa uma barra (raquete) do jogo Pong
+ * Pode ser reutilizada para ambas as barras (superior e inferior)
+ */
+class Bat {
+    field int x;          // Posição X da barra
+    field int y;          // Posição Y da barra
+    field int width;      // Largura da barra
+    field int height;     // Altura da barra
+    field int screenWidth; // Largura da tela (para limites)
+    
+    /** Construtor - inicializa a barra */
+    constructor Bat new(int initialX, int initialY, int w, int h, int sw) {
+        let x = initialX;
+        let y = initialY;
+        let width = w;
+        let height = h;
+        let screenWidth = sw;
+        return this;
+    }
+    
+    /** Move a barra para a esquerda */
+    method void moveLeft() {
+        if (x > 0) {
+            let x = x - 2;
+        }
+    }
+    
+    /** Move a barra para a direita */
+    method void moveRight() {
+        if ((x + width) < screenWidth) {
+            let x = x + 2;
+        }
+    }
+    
+    /** Desenha a barra na tela */
+    method void draw() {
+        do Screen.setColor(true);
+        do Screen.drawRectangle(x, y, x + width, y + height);
+    }
+    
+    /** Apaga a barra da tela */
+    method void erase() {
+        do Screen.setColor(false);
+        do Screen.drawRectangle(x, y, x + width, y + height);
+    }
+    
+    /** Retorna a posição X */
+    method int getX() {
+        return x;
+    }
+    
+    /** Retorna a posição Y */
+    method int getY() {
+        return y;
+    }
+    
+    /** Retorna a largura */
+    method int getWidth() {
+        return width;
+    }
+    
+    /** Retorna a altura */
+    method int getHeight() {
+        return height;
+    }
+    
+    /** Verifica colisão com a bola */
+    method boolean checkCollision(int ballX, int ballY, int ballSize) {
+        var int batLeft, batRight, batTop, batBottom;
+        var int ballLeft, ballRight, ballTop, ballBottom;
+        
+        let batLeft = x;
+        let batRight = x + width;
+        let batTop = y;
+        let batBottom = y + height;
+        
+        let ballLeft = ballX;
+        let ballRight = ballX + ballSize;
+        let ballTop = ballY;
+        let ballBottom = ballY + ballSize;
+        
+        // Verifica se há sobreposição
+        if (~(ballRight < batLeft | ballLeft > batRight | ballBottom < batTop | ballTop > batBottom)) {
+            return true;
+        }
+        return false;
+    }
+    
+    /** Libera a memória */
+    method void dispose() {
+        do Memory.deAlloc(this);
+    }
+}
+
