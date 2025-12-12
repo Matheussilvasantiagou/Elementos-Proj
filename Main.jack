@@ -1,21 +1,20 @@
+// This file is part of www.nand2tetris.org
+// and the book "The Elements of Computing Systems"
+// by Nisan and Schocken, MIT Press.
+// File name: projects/11/Pong/Main.jack
+
 /**
- * Classe Main - Ponto de entrada do programa
- * Inicializa e executa o jogo Pong
+ * The main class of the Pong game.
  */
 class Main {
+
+    /** Initializes a Pong game and starts running it. */
     function void main() {
         var PongGame game;
-        
-        // Cria uma nova instância do jogo
-        let game = PongGame.new();
-        
-        // Executa o jogo
+        do PongGame.newInstance();
+        let game = PongGame.getInstance();
         do game.run();
-        
-        // Libera a memória
         do game.dispose();
-        
         return;
     }
 }
-
